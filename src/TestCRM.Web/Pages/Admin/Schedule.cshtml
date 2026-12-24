@@ -1,0 +1,34 @@
+@page "/admin/schedule"
+@model TestCRM.Web.Pages.Admin.ScheduleModel
+@inject BusinessClock Clock
+@{ ViewData["Title"] = "Расписание"; }
+<form method="post">
+    <div asp-validation-summary="All" class="message error"></div>
+    <h2>Рабочие дни и часы</h2>
+    <table>
+        @for (var i = 0; i < Model.Days.Count; i++)
+        {
+            var name = Model.DayName(Model.Days[i].DayOfWeek);
+            <tr>
+                <td>
+                    <input type="hidden" asp-for="Days[i].DayOfWeek">
+                    <label class="inline"><input asp-for="Days[i].IsWorking"> @name</label>
+                </td>
+                <td>
+                    с <select asp-for="Days[i].StartHour" asp-items="Model.StartHours" aria-label="@name, начало"></select>
+                    до <select asp-for="Days[i].EndHour" asp-items="Model.EndHours" aria-label="@name, конец"></select>
+                </td>
+            </tr>
+        }
+    </table>
+    <p><small>Часовой пояс: @Clock.ZoneLabel. Одна запись длится 60 минут.</small></p>
+
+    <h2>Формат записи</h2>
+    <label class="inline"><input type="radio" asp-for="IsGroup" value="false"> Индивидуальный: один клиент на время</label>
+    <label class="inline"><input type="radio" asp-for="IsGroup" value="true"> Групповой: несколько клиентов на время</label>
+    <label asp-for="MaxParticipants"></label>
+    <input asp-for="MaxParticipants" type="number" min="2" max="1000">
+
+    <p><small>Уже созданные записи сохранятся, даже если не попадут в новое расписание или превысят новый лимит.</small></p>
+    <button>Сохранить</button>
+</form>

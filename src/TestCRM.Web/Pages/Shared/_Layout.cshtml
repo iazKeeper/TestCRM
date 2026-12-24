@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] — Онлайн-запись</title>
+    <link rel="stylesheet" href="~/site.css" asp-append-version="true">
+</head>
+<body>
+<header>
+    <a class="brand" asp-page="/Index">Онлайн-запись</a>
+    <nav>
+        @if (User.Identity!.IsAuthenticated)
+        {
+            <a asp-page="/My">Мои записи</a>
+            <a asp-page="/Admin/Index">Мой календарь</a>
+            <form method="post" asp-page="/Logout"><button class="link">Выйти</button></form>
+        }
+        else
+        {
+            <a asp-page="/Login">Войти</a>
+        }
+    </nav>
+</header>
+<main>
+    <h1>@ViewData["Title"]</h1>
+    @if (TempData["Success"] is string success)
+    {
+        <p class="message success">@success</p>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <p class="message error">@error</p>
+    }
+    @RenderBody()
+</main>
+</body>
+</html>

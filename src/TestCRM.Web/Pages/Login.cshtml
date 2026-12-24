@@ -1,0 +1,17 @@
+@page
+@model LoginModel
+@{ ViewData["Title"] = "Вход"; }
+<form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+    <div asp-validation-summary="ModelOnly" class="message error"></div>
+    <label asp-for="Input.Phone"></label>
+    <input asp-for="Input.Phone" type="tel" autocomplete="tel" placeholder="+7 999 123-45-67">
+    <span asp-validation-for="Input.Phone"></span>
+
+    <label asp-for="Input.Code"></label>
+    <input asp-for="Input.Code" inputmode="numeric" autocomplete="off">
+    <small>Тестовый режим: код 0000</small>
+    <span asp-validation-for="Input.Code"></span>
+
+    <button>Войти</button>
+</form>
+<p>Нет календаря? <a asp-page="/Register">Зарегистрируйтесь</a>.</p>

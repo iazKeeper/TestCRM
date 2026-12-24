@@ -1,0 +1,29 @@
+@page
+@model RegisterModel
+@{ ViewData["Title"] = "Регистрация администратора"; }
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="message error"></div>
+    <label asp-for="Input.FirstName"></label>
+    <input asp-for="Input.FirstName" autocomplete="given-name">
+    <span asp-validation-for="Input.FirstName"></span>
+
+    <label asp-for="Input.LastName"></label>
+    <input asp-for="Input.LastName" autocomplete="family-name">
+    <span asp-validation-for="Input.LastName"></span>
+
+    <label asp-for="BusinessName"></label>
+    <input asp-for="BusinessName" autocomplete="organization">
+    <span asp-validation-for="BusinessName"></span>
+
+    <label asp-for="Input.Phone"></label>
+    <input asp-for="Input.Phone" type="tel" autocomplete="tel" placeholder="+7 999 123-45-67">
+    <span asp-validation-for="Input.Phone"></span>
+
+    <label asp-for="Input.Code"></label>
+    <input asp-for="Input.Code" inputmode="numeric" autocomplete="off">
+    <small>Тестовый режим: код 0000</small>
+    <span asp-validation-for="Input.Code"></span>
+
+    <button>Зарегистрироваться</button>
+</form>
+<p>Уже есть календарь? <a asp-page="/Login">Войдите</a>.</p>

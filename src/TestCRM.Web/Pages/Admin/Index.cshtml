@@ -1,0 +1,41 @@
+@page "/admin"
+@model TestCRM.Web.Pages.Admin.IndexModel
+@inject BusinessClock Clock
+@{ ViewData["Title"] = Model.Calendar.DisplayName; }
+<h2>Ссылка для клиентов</h2>
+<p><a id="public-link" href="@Model.PublicUrl">@Model.PublicUrl</a></p>
+<p>
+    @(Model.Calendar.IsGroup ? $"Групповой формат, до {Model.Calendar.Capacity} участников." : "Индивидуальный формат.")
+    <a asp-page="/Admin/Schedule">Изменить расписание</a> · <a asp-page="/Admin/Webhooks">Webhook</a>
+</p>
+<h2>Предстоящие записи</h2>
+@if (Model.Slots.Count == 0)
+{
+    <p>Пока никто не записался.</p>
+}
+else
+{
+    <table>
+        <tr><th>Когда</th><th>Занято</th><th>Клиенты</th></tr>
+        @foreach (var slot in Model.Slots)
+        {
+            <tr>
+                <td>
+                    @Clock.ToLocal(slot.StartsAt).ToString("ddd, d MMMM, HH:mm")
+                    @if (!Model.IsWithinWorkingHours(slot))
+                    {
+                        <br><small class="warning">вне расписания</small>
+                    }
+                </td>
+                <td>@slot.Bookings.Count из @Model.Calendar.Capacity</td>
+                <td>
+                    @foreach (var booking in slot.Bookings)
+                    {
+                        <div>@booking.Client.FullName, @booking.Client.Phone</div>
+                    }
+                </td>
+            </tr>
+        }
+    </table>
+    <p><small>Часовой пояс: @Clock.ZoneLabel.</small></p>
+}

@@ -1,0 +1,44 @@
+@page
+@model MyModel
+@inject BusinessClock Clock
+@{ ViewData["Title"] = "Мои записи"; }
+<h2>Предстоящие</h2>
+@if (Model.Upcoming.Count == 0)
+{
+    <p>Предстоящих записей нет.</p>
+}
+else
+{
+    <table>
+        <tr><th>Когда</th><th>К кому</th><th></th></tr>
+        @foreach (var booking in Model.Upcoming)
+        {
+            <tr>
+                <td>@Clock.ToLocal(booking.Slot.StartsAt).ToString("ddd, d MMMM, HH:mm")</td>
+                <td><a asp-page="/Calendar" asp-route-slug="@booking.Slot.Calendar.Slug">@booking.Slot.Calendar.DisplayName</a></td>
+                <td>
+                    <form method="post" asp-page-handler="Cancel">
+                        <input type="hidden" name="bookingId" value="@booking.Id">
+                        <button class="secondary">Отменить</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </table>
+    <p><small>Часовой пояс: @Clock.ZoneLabel.</small></p>
+}
+@if (Model.Past.Count > 0)
+{
+    <h2>Прошедшие и отменённые</h2>
+    <table>
+        <tr><th>Когда</th><th>К кому</th><th></th></tr>
+        @foreach (var booking in Model.Past)
+        {
+            <tr class="muted">
+                <td>@Clock.ToLocal(booking.Slot.StartsAt).ToString("ddd, d MMMM, HH:mm")</td>
+                <td>@booking.Slot.Calendar.DisplayName</td>
+                <td>@(booking.CancelledAt is null ? "прошла" : "отменена")</td>
+            </tr>
+        }
+    </table>
+}

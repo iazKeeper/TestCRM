@@ -1,0 +1,40 @@
+@page "/c/{slug}/book"
+@model BookModel
+@inject BusinessClock Clock
+@{ ViewData["Title"] = "Запись"; }
+<p>
+    <strong>@Model.Calendar.DisplayName</strong><br>
+    @Clock.ToLocal(Model.StartsAt).ToString("dddd, d MMMM, HH:mm"), 60 минут, @Clock.ZoneLabel
+</p>
+@if (Model.CurrentUser is { } user)
+{
+    <p>Вы записываетесь как @user.FullName, @user.Phone.</p>
+    <form method="post"><button>Записаться</button></form>
+    <form method="post" asp-page="/Logout" asp-route-returnUrl="@(Request.Path + Request.QueryString)">
+        <button class="link">Записать другого человека</button>
+    </form>
+}
+else
+{
+    <form method="post">
+        <label asp-for="Input.FirstName"></label>
+        <input asp-for="Input.FirstName" autocomplete="given-name">
+        <span asp-validation-for="Input.FirstName"></span>
+
+        <label asp-for="Input.LastName"></label>
+        <input asp-for="Input.LastName" autocomplete="family-name">
+        <span asp-validation-for="Input.LastName"></span>
+
+        <label asp-for="Input.Phone"></label>
+        <input asp-for="Input.Phone" type="tel" autocomplete="tel" placeholder="+7 999 123-45-67">
+        <span asp-validation-for="Input.Phone"></span>
+
+        <label asp-for="Input.Code"></label>
+        <input asp-for="Input.Code" inputmode="numeric" autocomplete="off">
+        <small>Тестовый режим: код 0000</small>
+        <span asp-validation-for="Input.Code"></span>
+
+        <button>Записаться</button>
+    </form>
+}
+<p><a asp-page="/Calendar" asp-route-slug="@Model.Calendar.Slug" asp-route-date="@Model.Date.ToString("yyyy-MM-dd")">Выбрать другое время</a></p>

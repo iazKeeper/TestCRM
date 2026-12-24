@@ -1,0 +1,55 @@
+@page "/admin/webhooks"
+@model TestCRM.Web.Pages.Admin.WebhooksModel
+@inject BusinessClock Clock
+@inject ExternalSystemSwitch ExternalSystemState
+@{ ViewData["Title"] = "Webhook"; }
+<p>
+    Имитация внешней системы сейчас
+    <strong>@(ExternalSystemState.IsAvailable ? "доступна" : "недоступна и отвечает 503")</strong>.
+</p>
+<form method="post" asp-page-handler="Toggle">
+    <button class="secondary">@(ExternalSystemState.IsAvailable ? "Отключить" : "Включить")</button>
+</form>
+<p><small>Переключатель нужен для демонстрации и действует на весь сервис. <a asp-page="/Admin/Webhooks">Обновить страницу</a></small></p>
+
+@if (Model.Items.Count == 0)
+{
+    <p>Webhook появится здесь после первой записи клиента.</p>
+}
+else
+{
+    <table>
+        <tr><th>Создан</th><th>Отправка</th><th>Что получила внешняя система</th></tr>
+        @foreach (var (message, received) in Model.Items)
+        {
+            <tr>
+                <td>@Clock.ToLocal(message.CreatedAt).ToString("d MMM, HH:mm:ss")</td>
+                <td>
+                    @if (message.SentAt is { } sentAt)
+                    {
+                        <span>доставлен в @Clock.ToLocal(sentAt).ToString("HH:mm:ss")</span>
+                    }
+                    else
+                    {
+                        <span class="warning">ожидает, следующая попытка в @Clock.ToLocal(message.NextAttemptAt).ToString("HH:mm:ss")</span>
+                    }
+                    <br><small>попыток: @message.Attempts</small>
+                    @if (message.LastError is not null)
+                    {
+                        <br><small>@message.LastError</small>
+                    }
+                </td>
+                <td>
+                    @if (received is null)
+                    {
+                        <span>ничего</span>
+                    }
+                    else
+                    {
+                        <pre>@received.Body</pre>
+                    }
+                </td>
+            </tr>
+        }
+    </table>
+}

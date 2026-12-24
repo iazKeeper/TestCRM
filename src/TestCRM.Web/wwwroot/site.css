@@ -1,0 +1,40 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #222; }
+header, main { max-width: 800px; margin: 0 auto; padding: 12px 16px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; border-bottom: 1px solid #ddd; }
+nav { display: flex; gap: 16px; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.15rem; margin-top: 1.5rem; }
+a { color: #0b5cad; }
+.brand { font-weight: 600; color: inherit; text-decoration: none; }
+
+label { display: block; margin-top: 12px; }
+input:not([type=checkbox]):not([type=radio]) { width: 100%; max-width: 360px; padding: 8px; font: inherit; }
+select { padding: 4px; font: inherit; }
+label.inline { margin-top: 4px; }
+
+button, .button { margin-top: 16px; padding: 8px 16px; font: inherit; color: #fff; background: #0b5cad;
+    border: 1px solid #0b5cad; border-radius: 4px; text-decoration: none; cursor: pointer; display: inline-block; }
+button.secondary { margin-top: 0; color: #0b5cad; background: #fff; }
+button.link { margin: 0; padding: 0; color: #0b5cad; background: none; border: 0; text-decoration: underline; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 8px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid #eee; }
+pre { margin: 0; font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+small { color: #555; }
+.muted { color: #666; }
+.warning { color: #a04400; }
+
+.message { padding: 8px 12px; border-radius: 4px; }
+.message.success { background: #e6f4e6; }
+.message.error, .field-validation-error { color: #a01010; }
+.message.error { background: #fbe9e9; }
+.message ul { margin: 0; padding-left: 20px; }
+.validation-summary-valid { display: none; }
+.field-validation-error { display: block; }
+
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { padding: 8px 12px; border: 1px solid #0b5cad; border-radius: 4px; text-decoration: none; }
+.choice.selected { color: #fff; background: #0b5cad; }
+.choice.disabled { color: #666; border-color: #ccc; }
+.choice small { display: block; }

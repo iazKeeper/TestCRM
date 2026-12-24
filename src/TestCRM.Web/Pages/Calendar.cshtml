@@ -1,0 +1,45 @@
+@page "/c/{slug}"
+@model CalendarModel
+@inject BusinessClock Clock
+@{ ViewData["Title"] = Model.Calendar.DisplayName; }
+<p>
+    @(Model.Calendar.IsGroup ? $"Групповая запись, до {Model.Calendar.Capacity} участников" : "Индивидуальная запись"),
+    60 минут. Часовой пояс: @Clock.ZoneLabel.
+</p>
+@if (Model.Dates.Count == 0)
+{
+    <p>На ближайшие @Clock.HorizonDays дней нет свободного времени.</p>
+}
+else
+{
+    <h2>Дата</h2>
+    <div class="choices">
+        @foreach (var date in Model.Dates)
+        {
+            <a class="choice @(date == Model.SelectedDate ? "selected" : "")" asp-page="/Calendar"
+               asp-route-slug="@Model.Calendar.Slug" asp-route-date="@date.ToString("yyyy-MM-dd")">@date.ToString("ddd, d MMM")</a>
+        }
+    </div>
+    <h2>Время, @Model.SelectedDate.ToString("d MMMM")</h2>
+    <div class="choices">
+        @foreach (var slot in Model.Slots)
+        {
+            var time = slot.LocalStart.ToString("HH:mm");
+            if (slot.FreePlaces > 0)
+            {
+                <a class="choice" asp-page="/Book" asp-route-slug="@Model.Calendar.Slug"
+                   asp-route-date="@slot.LocalStart.ToString("yyyy-MM-dd")" asp-route-hour="@slot.LocalStart.Hour">
+                    @time
+                    @if (Model.Calendar.IsGroup)
+                    {
+                        <small>свободно: @slot.FreePlaces</small>
+                    }
+                </a>
+            }
+            else
+            {
+                <span class="choice disabled">@time <small>мест нет</small></span>
+            }
+        }
+    </div>
+}

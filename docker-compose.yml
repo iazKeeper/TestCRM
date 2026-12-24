@@ -1,0 +1,36 @@
+# Запуск для проверки: docker compose up --build, затем http://localhost:8080
+# Среда разработки описана отдельно, в .devcontainer/docker-compose.yml.
+name: testcrm
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: src/TestCRM.Web/Dockerfile
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      ConnectionStrings__Default: Host=postgres;Database=testcrm;Username=testcrm;Password=testcrm
+      # Имитация внешней системы живёт в самом приложении. Сюда можно подставить любой адрес.
+      Webhook__Url: http://localhost:8080/external/webhook
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Пароль только для демонстрации: порт наружу не публикуется.
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: testcrm
+      POSTGRES_USER: testcrm
+      POSTGRES_PASSWORD: testcrm
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testcrm -d testcrm"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres:
