@@ -1,0 +1,50 @@
+name: testcrm-dev
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/TestCRM:cached
+      - nuget:/home/vscode/.nuget/packages
+      - claude:/home/vscode/.claude
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      # Весь конфиг Claude Code, включая .claude.json, лежит в volume и переживает пересборку.
+      CLAUDE_CONFIG_DIR: /home/vscode/.claude
+      # В коде: builder.Configuration.GetConnectionString("Default")
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=testcrm;Username=testcrm;Password=testcrm
+      # Для psql и pg_dump без параметров.
+      PGHOST: postgres
+      PGDATABASE: testcrm
+      PGUSER: testcrm
+      PGPASSWORD: testcrm
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Пароль только для локальной разработки: порт наружу не публикуется.
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: testcrm
+      POSTGRES_USER: testcrm
+      POSTGRES_PASSWORD: testcrm
+    volumes:
+      # С версии 18 монтируется /var/lib/postgresql, а не .../data.
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testcrm -d testcrm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  nuget:
+  claude:
+  postgres:

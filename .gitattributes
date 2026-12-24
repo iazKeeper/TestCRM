@@ -1,0 +1,4 @@
+# В рабочей копии всегда LF: скрипты запускаются в Linux-контейнере.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

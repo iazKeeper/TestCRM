@@ -1,0 +1,34 @@
+{
+  "name": "TestCRM",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/TestCRM",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "vscode",
+
+  "features": {
+    // Свой Docker daemon внутри контейнера: Testcontainers и сборка образов.
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+
+  // Порты приложения VS Code пробрасывает сам при запуске, здесь только база для клиентов на хосте.
+  "forwardPorts": ["postgres:5432"],
+  "portsAttributes": {
+    "postgres:5432": { "label": "PostgreSQL", "onAutoForward": "silent" }
+  },
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "ms-ossdata.vscode-pgsql",
+        "anthropic.claude-code"
+      ],
+      "settings": {
+        "files.eol": "\n"
+      }
+    }
+  }
+}
