@@ -1,0 +1,11 @@
+# Дополнение к ../docker-compose.yml для сервера. Подключается из setup.sh.
+# Порт приложения задаёт setup.sh: APP_PORT=127.0.0.1:8080, снаружи к нему ведёт nginx сервера.
+services:
+  app:
+    environment:
+      # Чтобы ссылки для клиентов строились с https.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    restart: unless-stopped
+
+  postgres:
+    restart: unless-stopped
